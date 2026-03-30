@@ -1,0 +1,251 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Nunito:wght@200;300;400&display=swap');
+
+:root {
+  --bg:      #fdf8f5;
+  --rose:    #d98b8b;
+  --rose2:   #ebb8b8;
+  --rose3:   #f5dede;
+  --blush:   #faeaea;
+  --deep:    #3b1f1f;
+  --mid:     #8a5555;
+  --line-c:  #e8c4c4;
+  --node-s:  12px;   /* normal node size */
+  --node-l:  16px;   /* on-hour node size */
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 65% 50% at 10% 15%, rgba(217,139,139,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 65% at 90% 85%, rgba(235,184,184,0.15) 0%, transparent 55%),
+    radial-gradient(ellipse 75% 45% at 50% 48%, rgba(245,222,222,0.12) 0%, transparent 65%);
+  pointer-events: none; z-index: 0;
+}
+
+canvas#canvas {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 1;
+}
+
+.container {
+  position: relative; z-index: 2;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 56px 28px 80px;
+}
+
+/* ── Header ── */
+.header {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.ornament {
+  display: block;
+  font-size: 14px;
+  letter-spacing: 10px;
+  color: var(--rose2);
+  margin-bottom: 12px;
+}
+
+.ornament.small { font-size: 12px; letter-spacing: 8px; margin-bottom: 8px; }
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 400;
+  color: var(--deep);
+  letter-spacing: 2px;
+}
+
+h1 em { font-style: italic; color: var(--rose); }
+
+h2 {
+  font-weight: 200;
+  font-size: 0.78rem;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-top: 10px;
+}
+
+/* ══════════════════════════════════════
+   ZIG-ZAG VERTICAL TIMELINE
+   ══════════════════════════════════════ */
+.vt-wrap {
+  position: relative;
+  padding: 0 0 20px;
+}
+
+/* Center vertical line */
+.vt-wrap::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0; bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg,
+    transparent 0%,
+    var(--rose3)  4%,
+    var(--line-c) 50%,
+    var(--rose3)  96%,
+    transparent  100%
+  );
+}
+
+/* ── Each row ── */
+.vt-row {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: 64px;
+  margin-bottom: 2px;
+}
+
+/* Left side content block */
+.vt-left {
+  flex: 1;
+  padding-right: 38px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+/* Right side content block */
+.vt-right {
+  flex: 1;
+  padding-left: 38px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+/* Center node */
+.vt-node {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--node-s);
+  height: var(--node-s);
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--rose2);
+  z-index: 2;
+  transition: background 0.2s, border-color 0.2s, transform 0.25s, box-shadow 0.2s;
+  cursor: default;
+}
+
+.vt-row.on-hour .vt-node {
+  width: var(--node-l);
+  height: var(--node-l);
+  background: var(--rose2);
+  border-color: var(--rose);
+  box-shadow: 0 0 10px rgba(217,139,139,0.40);
+}
+
+.vt-row:hover .vt-node {
+  background: var(--rose);
+  border-color: var(--rose);
+  transform: translateX(-50%) scale(1.35);
+  box-shadow: 0 0 14px rgba(217,139,139,0.50);
+}
+
+/* Time label */
+.vt-time {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--mid);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.vt-row.on-hour .vt-time {
+  color: var(--rose);
+  font-weight: 400;
+  font-size: 0.72rem;
+}
+
+.vt-row:hover .vt-time { color: var(--rose); }
+
+/* Event text */
+.vt-event {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: rgba(59,31,31,0.30);
+  line-height: 1.4;
+  min-height: 18px;
+}
+
+/* Connector line from node to content */
+.vt-connector {
+  position: absolute;
+  top: 50%;
+  height: 1px;
+  background: var(--rose3);
+  transform: translateY(-50%);
+  transition: background 0.2s;
+}
+
+/* Left connector: from center line leftward */
+.vt-connector.left {
+  right: calc(50% + var(--node-s) / 2);
+  width: 22px;
+}
+
+/* Right connector: from center line rightward */
+.vt-connector.right {
+  left: calc(50% + var(--node-s) / 2);
+  width: 22px;
+}
+
+.vt-row.on-hour .vt-connector { background: var(--rose2); }
+.vt-row:hover   .vt-connector { background: var(--rose); }
+
+/* Separator line beneath each row */
+.vt-row::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 36%;
+  height: 1px;
+  background: rgba(232,196,196,0.20);
+}
+
+/* Even rows: separator on right; Odd: on left */
+.vt-row:nth-child(odd)::after  { left: 50%; margin-left: 30px; }
+.vt-row:nth-child(even)::after { right: 50%; margin-right: 30px; }
+
+/* ── Footer ── */
+.footer {
+  text-align: center;
+  margin-top: 56px;
+}
+
+.footer p {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  color: var(--mid);
+  font-size: 0.9rem;
+  opacity: 0.75;
+  letter-spacing: 0.5px;
+}
